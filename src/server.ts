@@ -1,11 +1,19 @@
 ﻿import express from 'express';
+import cors from 'cors';
 import { routes } from './routes';
 import { errorHandler } from './middlewares/errorHandler';
+import 'express-async-errors';
 
 const app = express();
-app.use(express.json());
 
+app.use(cors());
+app.use(express.json());
 app.use(routes);
+
 app.use(errorHandler);
 
-app.listen(3333, () => console.log('🚀 Server is running on port 3333'));
+const PORT = process.env.PORT || 3333;
+
+app.listen(PORT, () => {
+  console.log(🚀 Servidor voando na porta );
+});
