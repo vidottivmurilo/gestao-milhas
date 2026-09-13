@@ -50,6 +50,7 @@ model ContaPrograma {
   programa    ProgramaFidelidade @relation(fields: [programaId], references: [id])
   clube       ClubeFidelidade?   @relation(fields: [clubeId], references: [id])
   transacoes  Transacao[]
+  vendas      Venda[]
 
   createdAt   DateTime           @default(now())
   updatedAt   DateTime           @updatedAt
@@ -57,15 +58,41 @@ model ContaPrograma {
   @@unique([titularId, programaId])
 }
 
+model LoteOperacao {
+  id          String   @id @default(uuid())
+  nome        String   
+  status      String   @default("ABERTO") 
+  createdAt   DateTime @default(now())
+  
+  transacoes  Transacao[] 
+  vendas      Venda[]     
+}
+
 model Transacao {
   id              String        @id @default(uuid())
   contaProgramaId String
+  loteOperacaoId  String?
   tipo            String        
   quantidade      Float
   precoTotal      Float
   descricao       String?
   
   contaPrograma   ContaPrograma @relation(fields: [contaProgramaId], references: [id])
+  loteOperacao    LoteOperacao? @relation(fields: [loteOperacaoId], references: [id])
   
   createdAt       DateTime      @default(now())
+}
+
+model Venda {
+  id              String        @id @default(uuid())
+  loteOperacaoId  String
+  contaProgramaId String
+  quantidade      Float
+  precoVenda      Float
+  custoNaData     Float         
+  lucro           Float
+  createdAt       DateTime      @default(now())
+  
+  loteOperacao    LoteOperacao  @relation(fields: [loteOperacaoId], references: [id])
+  contaPrograma   ContaPrograma @relation(fields: [contaProgramaId], references: [id])
 }
