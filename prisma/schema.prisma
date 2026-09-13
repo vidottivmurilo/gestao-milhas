@@ -21,19 +21,34 @@ model ProgramaFidelidade {
   nome           String
   regraResetDias Int?
   contas         ContaPrograma[]
+  clubes         ClubeFidelidade[]
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
+}
+
+model ClubeFidelidade {
+  id             String             @id @default(uuid())
+  nome           String
+  programaId     String
+  custoMensal    Float
+  pontosMensais  Float
+  programa       ProgramaFidelidade @relation(fields: [programaId], references: [id])
+  contas         ContaPrograma[]
+  
+  createdAt      DateTime           @default(now())
 }
 
 model ContaPrograma {
   id          String             @id @default(uuid())
   titularId   String
   programaId  String
+  clubeId     String?
   saldoTotal  Float              @default(0)
   custoTotal  Float              @default(0)
   
   titular     Titular           @relation(fields: [titularId], references: [id])
   programa    ProgramaFidelidade @relation(fields: [programaId], references: [id])
+  clube       ClubeFidelidade?   @relation(fields: [clubeId], references: [id])
   transacoes  Transacao[]
 
   createdAt   DateTime           @default(now())
