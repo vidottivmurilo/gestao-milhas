@@ -8,17 +8,49 @@ datasource db {
 }
 
 model Titular {
-  id        String   @id @default(uuid())
+  id        String         @id @default(uuid())
   nome      String
-  cpf       String   @unique
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  cpf       String         @unique
+  contas    ContaPrograma[]
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
 }
 
 model ProgramaFidelidade {
-  id             String   @id @default(uuid())
+  id             String         @id @default(uuid())
   nome           String
   regraResetDias Int?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  contas         ContaPrograma[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+}
+
+model ContaPrograma {
+  id          String             @id @default(uuid())
+  titularId   String
+  programaId  String
+  saldoTotal  Float              @default(0)
+  custoTotal  Float              @default(0)
+  
+  titular     Titular           @relation(fields: [titularId], references: [id])
+  programa    ProgramaFidelidade @relation(fields: [programaId], references: [id])
+  transacoes  Transacao[]
+
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  @@unique([titularId, programaId])
+}
+
+model Transacao {
+  id              String        @id @default(uuid())
+  contaProgramaId String
+  tipo            String        
+  quantidade      Float
+  precoTotal      Float
+  descricao       String?
+  
+  contaPrograma   ContaPrograma @relation(fields: [contaProgramaId], references: [id])
+  
+  createdAt       DateTime      @default(now())
 }
