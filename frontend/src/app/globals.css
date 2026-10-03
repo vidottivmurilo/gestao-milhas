@@ -1,53 +1,68 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 
 @theme {
-  --color-primary-500: #3b82f6;
-  --color-primary-600: #2563eb;
-  --color-background: #0f172a; 
-  --color-surface: #1e293b;
-  --color-surface-hover: #334155;
-  --color-glass: rgba(30, 41, 59, 0.7);
-  --color-glass-border: rgba(255, 255, 255, 0.1);
-  --font-sans: 'Inter', sans-serif;
+  --color-cfo-bg: #0B1120;
+  --color-cfo-card: #151E32;
+  --color-cfo-border: #1E293B;
 }
 
-body {
-  background-color: var(--color-background);
-  color: #f8fafc;
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  min-height: 100vh;
+@layer base {
+  body {
+    background-color: var(--color-cfo-bg);
+    color: var(--color-slate-300);
+  }
 }
 
-.glass-panel {
-  background-color: var(--color-glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--color-glass-border);
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
-  border-radius: 1rem;
-}
+@layer components {
+  .cfo-card {
+    background-color: var(--color-cfo-card);
+    border-color: var(--color-cfo-border);
+    @apply rounded-xl shadow-lg border overflow-hidden transition-all duration-300;
+  }
+  .cfo-card-orange {
+    @apply bg-gradient-to-br from-orange-500 to-orange-600 text-white rounded-xl shadow-lg overflow-hidden;
+  }
+  .cfo-card-blue {
+    @apply bg-gradient-to-br from-blue-700 to-blue-900 text-white rounded-xl shadow-lg overflow-hidden;
+  }
+  .cfo-card-dark {
+    background-color: var(--color-slate-900);
+    border-color: var(--color-cfo-border);
+    @apply rounded-xl shadow-inner border;
+  }
+  
+  .cfo-input {
+    background-color: var(--color-cfo-bg);
+    border-color: var(--color-cfo-border);
+    @apply border rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors w-full;
+  }
+  
+  .btn-primary {
+    @apply bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-6 rounded-lg transition-colors shadow-md shadow-blue-500/20;
+  }
+  .btn-outline {
+    border-color: var(--color-slate-700);
+    @apply bg-transparent hover:bg-slate-800 text-slate-300 font-medium py-2 px-6 border rounded-lg transition-colors;
+  }
 
-.btn-primary {
-  background: linear-gradient(135deg, var(--color-primary-500), var(--color-primary-600));
-  color: white;
-  padding: 0.75rem 1.5rem;
-  border-radius: 0.5rem;
-  font-weight: 600;
-  transition: all 0.2s ease;
-  border: none;
-  cursor: pointer;
-  box-shadow: 0 4px 14px 0 rgba(37, 99, 235, 0.39);
-}
-
-.btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.23);
-}
-
-.gradient-text {
-  background: linear-gradient(to right, #60a5fa, #a78bfa);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  .erp-table-container {
+    background-color: var(--color-cfo-card);
+    border-color: var(--color-cfo-border);
+    @apply rounded-xl border overflow-hidden;
+  }
+  .erp-table {
+    @apply w-full text-left border-collapse;
+  }
+  .erp-table th {
+    background-color: var(--color-slate-900);
+    border-bottom-color: var(--color-cfo-border);
+    @apply p-4 text-xs font-semibold text-slate-400 uppercase tracking-wider border-b;
+  }
+  .erp-table td {
+    border-bottom-color: var(--color-slate-800);
+    @apply p-4 text-sm text-slate-300 border-b;
+  }
+  .erp-table tr:hover td {
+    background-color: var(--color-slate-800);
+  }
 }

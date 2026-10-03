@@ -1,37 +1,46 @@
 ﻿import { Router } from 'express';
-import { SimuladorController } from '../controllers/SimuladorController';
+import { CadastroController } from '../controllers/CadastroController';
 import { EstoqueController } from '../controllers/EstoqueController';
-import { ClubeController } from '../controllers/ClubeController';
-import { TransferenciaController } from '../controllers/TransferenciaController';
-import { LoteController } from '../controllers/LoteController';
 import { VendaController } from '../controllers/VendaController';
+import { LoteController } from '../controllers/LoteController';
+import { DashboardController } from '../controllers/DashboardController';
 
-const routes = Router();
-const simuladorController = new SimuladorController();
+export const routes = Router();
+
+const cadastroController = new CadastroController();
 const estoqueController = new EstoqueController();
-const clubeController = new ClubeController();
-const transferenciaController = new TransferenciaController();
-const loteController = new LoteController();
 const vendaController = new VendaController();
+const loteController = new LoteController();
+const dashboardController = new DashboardController();
 
-routes.get('/', (req, res) => {
-  res.json({ message: 'Gestão de Milhas API Operacional!' });
-});
+routes.get('/dashboard', dashboardController.getDashboard);
 
-routes.post('/simulador/compra', simuladorController.simularCompra);
-routes.post('/simulador/transferencia', transferenciaController.simular);
+routes.post('/contas', cadastroController.criarConta);
+routes.get('/contas', cadastroController.getContas);
+routes.put('/contas/:id', cadastroController.editarConta);
+routes.delete('/contas/:id', cadastroController.excluirConta);
+
+routes.post('/programas', cadastroController.criarPrograma);
+routes.get('/programas', cadastroController.getProgramas);
+routes.put('/programas/:id', cadastroController.editarPrograma);
+routes.delete('/programas/:id', cadastroController.excluirPrograma);
+
+routes.post('/contas-programas', cadastroController.vincular);
+routes.get('/contas-programas', cadastroController.getVinculos);
+routes.delete('/contas-programas/:id', cadastroController.excluirVinculo);
 
 routes.post('/estoque/entrada', estoqueController.registrarEntrada);
-routes.post('/estoque/transferencia', estoqueController.transferir);
+routes.post('/estoque/transferir', estoqueController.transferir);
 routes.post('/estoque/ajustar', estoqueController.ajustarSaldo);
-
-routes.post('/clubes', clubeController.criarClube);
-routes.post('/clubes/assinar', clubeController.assinarClube);
-
-routes.post('/lotes', loteController.abrirLote);
-routes.post('/lotes/encerrar', loteController.encerrarLote);
-routes.get('/lotes/status', loteController.statusLote);
+routes.get('/estoque', estoqueController.getEstoque);
+routes.delete('/estoque/:id', estoqueController.excluirEntrada);
 
 routes.post('/vendas', vendaController.registrarVenda);
+routes.get('/vendas', vendaController.getVendas);
+routes.delete('/vendas/:id', vendaController.excluirVenda);
 
-export { routes };
+routes.get('/lotes/status', loteController.getStatus);
+routes.post('/lotes/fechar', loteController.fecharLote);
+routes.post('/lotes', loteController.criarLote);
+routes.put('/lotes/:id', loteController.editarLote);
+routes.delete('/lotes/:id', loteController.excluirLote);

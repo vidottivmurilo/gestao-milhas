@@ -5,60 +5,70 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 export class LoteController {
-  async abrirLote(req: Request, res: Response) {
-    const schema = z.object({
-      nome: z.string()
-    });
-    const data = schema.parse(req.body);
-
-    const loteAtivo = await prisma.loteOperacao.findFirst({ where: { status: 'ABERTO' }});
-    if (loteAtivo) {
-      return res.status(400).json({ error: 'Já existe um lote aberto. Finalize o lote atual antes de iniciar outro.' });
-    }
-
-    const lote = await prisma.loteOperacao.create({ data: { nome: data.nome }});
-    return res.status(201).json(lote);
-  }
-
-  async encerrarLote(req: Request, res: Response) {
-    const loteAtivo = await prisma.loteOperacao.findFirst({ where: { status: 'ABERTO' }});
-    if (!loteAtivo) {
-      return res.status(400).json({ error: 'Nenhum lote aberto encontrado.' });
-    }
-
-    const loteFechado = await prisma.loteOperacao.update({
-      where: { id: loteAtivo.id },
-      data: { status: 'FINALIZADO' }
-    });
-
-    return res.json(loteFechado);
-  }
-
-  async statusLote(req: Request, res: Response) {
-    const lote = await prisma.loteOperacao.findFirst({
+  async getStatus(req: Request, res: Response) {
+    const loteAtivo = await prisma.loteOperacao.findFirst({
       where: { status: 'ABERTO' },
-      include: {
-        transacoes: true,
-        vendas: true
+      include: { transacoes: true, vendas: true }
+    });
+    if (!loteAtivo) return res.json({ status: 'Nenhum lote ativo' });
+
+    let qtdeComprada = 0, valorComprado = 0;
+    loteAtivo.transacoes.forEach(t => {
+      if (t.tipo === 'ENTRADA') {
+        qtdeComprada += t.quantidade;
+        valorComprado += t.precoTotal;
       }
     });
 
-    if (!lote) return res.json({ status: 'Nenhum lote ativo' });
-
-    const totalComprado = lote.transacoes.filter(t => t.tipo === 'ENTRADA').reduce((acc, t) => acc + t.quantidade, 0);
-    const custoTotal = lote.transacoes.filter(t => t.tipo === 'ENTRADA').reduce((acc, t) => acc + t.precoTotal, 0);
-    const custoMedio = totalComprado > 0 ? (custoTotal / totalComprado) * 1000 : 0;
-
-    const totalVendido = lote.vendas.reduce((acc, v) => acc + v.quantidade, 0);
-    const lucroTotal = lote.vendas.reduce((acc, v) => acc + v.lucro, 0);
+    let faturamentoVendas = 0, lucro = 0;
+    loteAtivo.vendas.forEach(v => {
+      faturamentoVendas += v.precoVenda;
+      lucro += v.lucro;
+    });
 
     return res.json({
-      lote: lote.nome,
-      pontosComprados: totalComprado,
-      custoTotal: Number(custoTotal.toFixed(2)),
-      custoMedio: Number(custoMedio.toFixed(2)),
-      pontosVendidos: totalVendido,
-      lucroTotal: Number(lucroTotal.toFixed(2))
+      status: 'Aberto',
+      lote: loteAtivo.nome,
+      loteId: loteAtivo.id,
+      qtdeComprada,
+      custoTotal: valorComprado,
+      faturamentoVendas,
+      lucro,
+      cpmAtual: qtdeComprada > 0 ? ((valorComprado / qtdeComprada) * 1000) : 0
     });
+  }
+
+  async fecharLote(req: Request, res: Response) {
+    const lote = await prisma.loteOperacao.findFirst({ where: { status: 'ABERTO' }});
+    if (!lote) throw new Error("Não há lote aberto.");
+    const u = await prisma.loteOperacao.update({
+       where: { id: lote.id },
+       data: { status: 'CONCLUIDO', encerradoEm: new Date() }
+    });
+    return res.json({ message: 'Lote Fechado', lote: u });
+  }
+
+  async criarLote(req: Request, res: Response) {
+    const schema = z.object({ nome: z.string() });
+    const data = schema.parse(req.body);
+    const ativo = await prisma.loteOperacao.findFirst({ where: { status: 'ABERTO' }});
+    if (ativo) throw new Error("Feche a Sprint atual antes de abrir uma nova.");
+
+    const lote = await prisma.loteOperacao.create({ data: { nome: data.nome } });
+    return res.status(201).json(lote);
+  }
+
+  async editarLote(req: Request, res: Response) {
+    const data = z.object({ nome: z.string() }).parse(req.body);
+    const u = await prisma.loteOperacao.update({ where: { id: req.params.id as string }, data: { nome: data.nome } });
+    return res.json(u);
+  }
+
+  async excluirLote(req: Request, res: Response) {
+    const id = req.params.id as string;
+    await prisma.transacao.deleteMany({ where: { loteOperacaoId: id } });
+    await prisma.venda.deleteMany({ where: { loteOperacaoId: id } });
+    await prisma.loteOperacao.delete({ where: { id } });
+    return res.json({ success: true });
   }
 }
