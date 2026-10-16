@@ -1,9 +1,10 @@
-﻿import { Router } from 'express';
+import { Router } from 'express';
 import { CadastroController } from '../controllers/CadastroController';
 import { EstoqueController } from '../controllers/EstoqueController';
 import { VendaController } from '../controllers/VendaController';
 import { LoteController } from '../controllers/LoteController';
 import { DashboardController } from '../controllers/DashboardController';
+import { RelatorioController } from '../controllers/RelatorioController';
 
 export const routes = Router();
 
@@ -12,8 +13,10 @@ const estoqueController = new EstoqueController();
 const vendaController = new VendaController();
 const loteController = new LoteController();
 const dashboardController = new DashboardController();
+const relatorioController = new RelatorioController();
 
 routes.get('/dashboard', dashboardController.getDashboard);
+routes.get('/relatorios/cpfs', relatorioController.getRelatorioCpfs);
 
 routes.post('/contas', cadastroController.criarConta);
 routes.get('/contas', cadastroController.getContas);

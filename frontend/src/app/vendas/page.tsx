@@ -45,7 +45,12 @@ export default function VendasPage() {
           <div className="cfo-card p-6 border-t-4 border-t-emerald-500 relative">
             <form onSubmit={handleCreate} className="space-y-4">
               <select required value={contaId} onChange={e => setContaId(e.target.value)} className="cfo-input">
-                <option value="">Conta Origem...</option>{vinculos.map(v => <option key={v.id} value={v.id}>{v.titular.nome}</option>)}
+                <option value="">Conta Origem...</option>
+                {vinculos.map(v => (
+                  <option key={v.id} value={v.id}>
+                    {v.titular.nome} - {v.programa.nome} ({formatNum(v.saldoTotal)} milhas)
+                  </option>
+                ))}
               </select>
               <input type="number" required value={qtd} onChange={e => setQtd(e.target.value)} className="cfo-input" placeholder="Qtd Vendida" />
               <input type="number" required value={qtdCpfs} onChange={e => setQtdCpfs(e.target.value)} className="cfo-input" placeholder="Qtd CPFs Utilizados" />
@@ -61,7 +66,10 @@ export default function VendasPage() {
               <tbody>
                 {vendas.map(v => (
                   <tr key={v.id}>
-                    <td className="text-sm font-medium text-white">{v.contaPrograma.titular.nome}</td>
+                    <td className="text-sm font-medium text-white">
+                      <div>{v.contaPrograma?.titular?.nome}</div>
+                      <div className="text-[11px] text-blue-400 font-bold">{v.contaPrograma?.programa?.nome}</div>
+                    </td>
                     <td className="text-right font-bold text-white">{formatNum(v.quantidade)}</td>
                     <td className="text-right text-slate-300">{v.quantidadeCpfs || 1}</td>
                     <td className="text-right text-slate-300">{formatCurrency(v.precoVenda)}</td>

@@ -1,4 +1,4 @@
-﻿import { Request, Response } from 'express';
+import { Request, Response } from 'express';
 import { z } from 'zod';
 import { PrismaClient } from '@prisma/client';
 
@@ -28,8 +28,19 @@ export class CadastroController {
   }
 
   criarPrograma = async (req: Request, res: Response) => {
-    const data = z.object({ nome: z.string() }).parse(req.body);
-    const p = await prisma.programaFidelidade.create({ data: { nome: data.nome } });
+    const data = z.object({
+      nome: z.string(),
+      limiteCpfs: z.number().int().positive().optional(),
+      regraResetDias: z.number().int().positive().optional()
+    }).parse(req.body);
+
+    const p = await prisma.programaFidelidade.create({
+      data: {
+        nome: data.nome,
+        limiteCpfs: data.limiteCpfs || 24,
+        regraResetDias: data.regraResetDias || 365
+      }
+    });
     return res.status(201).json(p);
   }
   
@@ -39,8 +50,20 @@ export class CadastroController {
   }
 
   editarPrograma = async (req: Request, res: Response) => {
-    const data = z.object({ nome: z.string() }).parse(req.body);
-    const upd = await prisma.programaFidelidade.update({ where: { id: req.params.id as string }, data: { nome: data.nome } });
+    const data = z.object({
+      nome: z.string().optional(),
+      limiteCpfs: z.number().int().positive().optional(),
+      regraResetDias: z.number().int().positive().optional()
+    }).parse(req.body);
+
+    const upd = await prisma.programaFidelidade.update({
+      where: { id: req.params.id as string },
+      data: {
+        ...(data.nome && { nome: data.nome }),
+        ...(data.limiteCpfs !== undefined && { limiteCpfs: data.limiteCpfs }),
+        ...(data.regraResetDias !== undefined && { regraResetDias: data.regraResetDias })
+      }
+    });
     return res.json(upd);
   }
 

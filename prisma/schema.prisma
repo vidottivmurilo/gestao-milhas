@@ -19,7 +19,8 @@ model Titular {
 model ProgramaFidelidade {
   id             String         @id @default(uuid())
   nome           String
-  regraResetDias Int?
+  limiteCpfs     Int            @default(24)
+  regraResetDias Int?           @default(365)
   contas         ContaPrograma[]
   clubes         ClubeFidelidade[]
   createdAt      DateTime       @default(now())

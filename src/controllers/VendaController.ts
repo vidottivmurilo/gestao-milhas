@@ -21,9 +21,20 @@ export class VendaController {
       });
       if (!loteAtivo) throw new Error("Nenhum lote ativo. Não há saldo atrelado a custo para vender.");
 
-      const totalComprado = loteAtivo.transacoes.filter(t => t.tipo === 'ENTRADA').reduce((acc, t) => acc + t.quantidade, 0);
-      const custoTotalLote = loteAtivo.transacoes.filter(t => t.tipo === 'ENTRADA').reduce((acc, t) => acc + t.precoTotal, 0);
-      const custoMedioPorUnidade = totalComprado > 0 ? (custoTotalLote / totalComprado) : 0;
+      const totalEntradas = loteAtivo.transacoes
+        .filter(t => t.tipo === 'ENTRADA' || t.tipo === 'TRANSFERENCIA_ENTRADA')
+        .reduce((acc, t) => acc + t.quantidade, 0);
+      const totalTransferenciasSaida = loteAtivo.transacoes
+        .filter(t => t.tipo === 'TRANSFERENCIA_SAIDA')
+        .reduce((acc, t) => acc + t.quantidade, 0);
+      
+      const totalMilhasDisponiveisLote = Math.max(0, totalEntradas - totalTransferenciasSaida);
+
+      const custoTotalLote = loteAtivo.transacoes
+        .filter(t => t.tipo === 'ENTRADA')
+        .reduce((acc, t) => acc + t.precoTotal, 0);
+
+      const custoMedioPorUnidade = totalMilhasDisponiveisLote > 0 ? (custoTotalLote / totalMilhasDisponiveisLote) : 0;
 
       const custoDestaVenda = data.quantidade * custoMedioPorUnidade;
       const lucro = data.precoVenda - custoDestaVenda;

@@ -1,4 +1,4 @@
-﻿import { Request, Response } from 'express';
+import { Request, Response } from 'express';
 import { z } from 'zod';
 import { PrismaClient } from '@prisma/client';
 
@@ -13,12 +13,19 @@ export class LoteController {
     if (!loteAtivo) return res.json({ status: 'Nenhum lote ativo' });
 
     let qtdeComprada = 0, valorComprado = 0;
+    let qtdeTransferidaEntrada = 0, qtdeTransferidaSaida = 0;
     loteAtivo.transacoes.forEach(t => {
       if (t.tipo === 'ENTRADA') {
         qtdeComprada += t.quantidade;
         valorComprado += t.precoTotal;
+      } else if (t.tipo === 'TRANSFERENCIA_ENTRADA') {
+        qtdeTransferidaEntrada += t.quantidade;
+      } else if (t.tipo === 'TRANSFERENCIA_SAIDA') {
+        qtdeTransferidaSaida += t.quantidade;
       }
     });
+
+    const qtdeDisponivelLote = Math.max(0, qtdeComprada + qtdeTransferidaEntrada - qtdeTransferidaSaida);
 
     let faturamentoVendas = 0, lucro = 0;
     loteAtivo.vendas.forEach(v => {
@@ -30,11 +37,11 @@ export class LoteController {
       status: 'Aberto',
       lote: loteAtivo.nome,
       loteId: loteAtivo.id,
-      qtdeComprada,
+      qtdeComprada: qtdeDisponivelLote,
       custoTotal: valorComprado,
       faturamentoVendas,
       lucro,
-      cpmAtual: qtdeComprada > 0 ? ((valorComprado / qtdeComprada) * 1000) : 0
+      cpmAtual: qtdeDisponivelLote > 0 ? ((valorComprado / qtdeDisponivelLote) * 1000) : 0
     });
   }
 
