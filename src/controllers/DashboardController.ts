@@ -1,9 +1,11 @@
 ﻿import { Request, Response } from 'express';
 import { PrismaClient } from '@prisma/client';
 
-const prisma = new PrismaClient();
+const defaultPrisma = new PrismaClient();
 
 export class DashboardController {
+  constructor(private readonly db: PrismaClient = defaultPrisma) {}
+
   getDashboard = async (req: Request, res: Response) => {
     const { loteId, titularId, dataInicio, dataFim } = req.query;
 
@@ -41,7 +43,7 @@ export class DashboardController {
       }
     }
 
-    const contas = await prisma.contaPrograma.findMany({
+    const contas = await this.db.contaPrograma.findMany({
        where: contasWhere,
        include: { titular: true, programa: true }
     });
@@ -54,14 +56,14 @@ export class DashboardController {
        cpm: c.saldoTotal > 0 ? (c.custoTotal / c.saldoTotal) * 1000 : 0
     }));
 
-    const todasVendas = await prisma.venda.findMany({ where: vendasWhere });
-    const todasEntradas = await prisma.transacao.findMany({ where: { ...transWhere, tipo: 'ENTRADA' } });
+    const todasVendas = await this.db.venda.findMany({ where: vendasWhere });
+    const todasEntradas = await this.db.transacao.findMany({ where: { ...transWhere, tipo: 'ENTRADA' } });
 
     const faturamentoTotal = todasVendas.reduce((acc, v) => acc + v.precoVenda, 0);
     const lucroTotal = todasVendas.reduce((acc, v) => acc + v.lucro, 0);
     const custoTotalEstoque = todasEntradas.reduce((acc, t) => acc + t.precoTotal, 0);
 
-    const lotes = await prisma.loteOperacao.findMany({
+    const lotes = await this.db.loteOperacao.findMany({
       where: lotesWhere,
       include: {
         transacoes: { where: transWhere },
