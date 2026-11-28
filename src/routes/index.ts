@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { PrismaClient } from '@prisma/client';
 import { CadastroController } from '../controllers/CadastroController';
 import { EstoqueController } from '../controllers/EstoqueController';
 import { VendaController } from '../controllers/VendaController';
@@ -6,44 +7,50 @@ import { LoteController } from '../controllers/LoteController';
 import { DashboardController } from '../controllers/DashboardController';
 import { RelatorioController } from '../controllers/RelatorioController';
 
-export const routes = Router();
+export function createRoutes(db?: PrismaClient): Router {
+  const router = Router();
 
-const cadastroController = new CadastroController();
-const estoqueController = new EstoqueController();
-const vendaController = new VendaController();
-const loteController = new LoteController();
-const dashboardController = new DashboardController();
-const relatorioController = new RelatorioController();
+  const cadastroController = new CadastroController();
+  const estoqueController = new EstoqueController();
+  const vendaController = new VendaController(db);
+  const loteController = new LoteController();
+  const dashboardController = new DashboardController(db);
+  const relatorioController = new RelatorioController();
 
-routes.get('/dashboard', dashboardController.getDashboard);
-routes.get('/relatorios/cpfs', relatorioController.getRelatorioCpfs);
+  router.get('/dashboard', dashboardController.getDashboard);
+  router.get('/relatorios/cpfs', relatorioController.getRelatorioCpfs);
 
-routes.post('/contas', cadastroController.criarConta);
-routes.get('/contas', cadastroController.getContas);
-routes.put('/contas/:id', cadastroController.editarConta);
-routes.delete('/contas/:id', cadastroController.excluirConta);
+  router.post('/contas', cadastroController.criarConta);
+  router.get('/contas', cadastroController.getContas);
+  router.put('/contas/:id', cadastroController.editarConta);
+  router.delete('/contas/:id', cadastroController.excluirConta);
 
-routes.post('/programas', cadastroController.criarPrograma);
-routes.get('/programas', cadastroController.getProgramas);
-routes.put('/programas/:id', cadastroController.editarPrograma);
-routes.delete('/programas/:id', cadastroController.excluirPrograma);
+  router.post('/programas', cadastroController.criarPrograma);
+  router.get('/programas', cadastroController.getProgramas);
+  router.put('/programas/:id', cadastroController.editarPrograma);
+  router.delete('/programas/:id', cadastroController.excluirPrograma);
 
-routes.post('/contas-programas', cadastroController.vincular);
-routes.get('/contas-programas', cadastroController.getVinculos);
-routes.delete('/contas-programas/:id', cadastroController.excluirVinculo);
+  router.post('/contas-programas', cadastroController.vincular);
+  router.get('/contas-programas', cadastroController.getVinculos);
+  router.delete('/contas-programas/:id', cadastroController.excluirVinculo);
 
-routes.post('/estoque/entrada', estoqueController.registrarEntrada);
-routes.post('/estoque/transferir', estoqueController.transferir);
-routes.post('/estoque/ajustar', estoqueController.ajustarSaldo);
-routes.get('/estoque', estoqueController.getEstoque);
-routes.delete('/estoque/:id', estoqueController.excluirEntrada);
+  router.post('/estoque/entrada', estoqueController.registrarEntrada);
+  router.post('/estoque/transferir', estoqueController.transferir);
+  router.post('/estoque/ajustar', estoqueController.ajustarSaldo);
+  router.get('/estoque', estoqueController.getEstoque);
+  router.delete('/estoque/:id', estoqueController.excluirEntrada);
 
-routes.post('/vendas', vendaController.registrarVenda);
-routes.get('/vendas', vendaController.getVendas);
-routes.delete('/vendas/:id', vendaController.excluirVenda);
+  router.post('/vendas', vendaController.registrarVenda);
+  router.get('/vendas', vendaController.getVendas);
+  router.delete('/vendas/:id', vendaController.excluirVenda);
 
-routes.get('/lotes/status', loteController.getStatus);
-routes.post('/lotes/fechar', loteController.fecharLote);
-routes.post('/lotes', loteController.criarLote);
-routes.put('/lotes/:id', loteController.editarLote);
-routes.delete('/lotes/:id', loteController.excluirLote);
+  router.get('/lotes/status', loteController.getStatus);
+  router.post('/lotes/fechar', loteController.fecharLote);
+  router.post('/lotes', loteController.criarLote);
+  router.put('/lotes/:id', loteController.editarLote);
+  router.delete('/lotes/:id', loteController.excluirLote);
+
+  return router;
+}
+
+export const routes = createRoutes();
