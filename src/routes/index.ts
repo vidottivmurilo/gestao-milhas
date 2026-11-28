@@ -5,6 +5,7 @@ import { VendaController } from '../controllers/VendaController';
 import { LoteController } from '../controllers/LoteController';
 import { DashboardController } from '../controllers/DashboardController';
 import { RelatorioController } from '../controllers/RelatorioController';
+import { TransferenciaController } from '../controllers/TransferenciaController';
 
 export const routes = Router();
 
@@ -14,9 +15,11 @@ const vendaController = new VendaController();
 const loteController = new LoteController();
 const dashboardController = new DashboardController();
 const relatorioController = new RelatorioController();
+const transferenciaController = new TransferenciaController();
 
 routes.get('/dashboard', dashboardController.getDashboard);
 routes.get('/relatorios/cpfs', relatorioController.getRelatorioCpfs);
+routes.post('/simulador/transferencia', transferenciaController.simular);
 
 routes.post('/contas', cadastroController.criarConta);
 routes.get('/contas', cadastroController.getContas);
