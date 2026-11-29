@@ -6,6 +6,7 @@ import { VendaController } from '../controllers/VendaController';
 import { LoteController } from '../controllers/LoteController';
 import { DashboardController } from '../controllers/DashboardController';
 import { RelatorioController } from '../controllers/RelatorioController';
+import { TransferenciaController } from '../controllers/TransferenciaController';
 
 export function createRoutes(db?: PrismaClient): Router {
   const router = Router();
@@ -16,9 +17,11 @@ export function createRoutes(db?: PrismaClient): Router {
   const loteController = new LoteController();
   const dashboardController = new DashboardController(db);
   const relatorioController = new RelatorioController();
+  const transferenciaController = new TransferenciaController();
 
   router.get('/dashboard', dashboardController.getDashboard);
   router.get('/relatorios/cpfs', relatorioController.getRelatorioCpfs);
+  router.post('/simulador/transferencia', transferenciaController.simular);
 
   router.post('/contas', cadastroController.criarConta);
   router.get('/contas', cadastroController.getContas);
